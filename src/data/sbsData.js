@@ -808,7 +808,7 @@ export const SBS_OFFICE_SLIDES = [
   },
   {
     id: 'open-space-administratif',
-    image: '/img/locaux/local-04.jpeg',
+    image: '/img/locaux/circuit-validation.jpg',
     badge: 'Gestion documentaire',
     title: 'Circuit de validation & transmission des pièces techniques',
     description:
