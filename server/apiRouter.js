@@ -178,21 +178,39 @@ export function sbsApiMiddleware(req, res, next) {
             }))
           : SBS_ECOSYSTEM_ENTITIES;
 
+        const staticProjectById = new Map(SBS_PROJECTS.map((sp) => [sp.id, sp]));
         const projects = projectsRes.rows.length > 0
-          ? projectsRes.rows.map((p) => ({
-              id: p.id,
-              title: p.title,
-              category: p.category,
-              client: p.client,
-              location: p.location,
-              year: p.year,
-              description: p.description,
-              cover: p.cover_url,
-              image: p.cover_url,
-              gallery: Array.isArray(p.gallery) ? p.gallery : [],
-              highlights: Array.isArray(p.highlights) ? p.highlights : [],
-              featured: p.featured,
-            }))
+          ? projectsRes.rows.map((p) => {
+              const base = staticProjectById.get(p.id) || {};
+              const imgs =
+                Array.isArray(p.gallery) && p.gallery.length > 0
+                  ? p.gallery
+                  : Array.isArray(base.images) && base.images.length > 0
+                    ? base.images
+                    : p.cover_url
+                      ? [p.cover_url]
+                      : [];
+              const summaryText = p.description || base.summary || '';
+              return {
+                ...base,
+                id: p.id,
+                title: p.title || base.title || '',
+                category: p.category || base.category || '',
+                domain: base.domain || p.category || '',
+                client: p.client || base.client || '',
+                location: p.location || base.location || '',
+                year: p.year || base.year || '',
+                summary: summaryText,
+                description: summaryText,
+                synergies: Array.isArray(base.synergies) ? base.synergies : [],
+                cover: p.cover_url || imgs[0] || '',
+                image: p.cover_url || imgs[0] || '',
+                images: imgs,
+                gallery: imgs,
+                highlights: Array.isArray(p.highlights) ? p.highlights : [],
+                featured: Boolean(p.featured),
+              };
+            })
           : SBS_PROJECTS;
 
         return sendJson(res, 200, {

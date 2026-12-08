@@ -229,18 +229,18 @@ export default function HomePage() {
               const Icon = STAT_ICONS[idx % STAT_ICONS.length];
               return (
                 <Reveal key={stat.label} delay={idx * 90}>
-                  <SpotlightCard className="group h-full rounded-2xl bg-white border border-slate-200/90 p-5 shadow-xs hover:shadow-xl hover:-translate-y-1.5 hover:border-[#1B4F8A]/50 transition-all duration-300">
+                  <SpotlightCard className="group h-full rounded-2xl bg-white border border-slate-200/90 p-4 sm:p-5 shadow-xs hover:shadow-xl hover:-translate-y-1.5 hover:border-[#1B4F8A]/50 transition-all duration-300 min-w-0 overflow-hidden">
                     <div className="flex items-center justify-between mb-3">
-                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1B4F8A] to-[#2E78C7] text-white flex items-center justify-center shadow-md shadow-[#1B4F8A]/20 group-hover:scale-110 transition-transform duration-300">
+                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1B4F8A] to-[#2E78C7] text-white flex items-center justify-center shadow-md shadow-[#1B4F8A]/20 group-hover:scale-110 transition-transform duration-300 shrink-0">
                         <Icon className="w-5 h-5" />
                       </div>
                       <span className="text-[10px] font-bold text-slate-400">0{idx + 1}</span>
                     </div>
-                    <div className="text-3xl sm:text-4xl font-extrabold text-[#0A192F] group-hover:text-[#1B4F8A] transition-colors tracking-tight">
+                    <div className="text-2xl sm:text-4xl font-extrabold text-[#0A192F] group-hover:text-[#1B4F8A] transition-colors tracking-tight break-words">
                       <AnimatedCounter value={stat.value} />
                     </div>
-                    <div className="text-xs font-bold text-slate-700 mt-1.5">{stat.label}</div>
-                    <div className="text-[11px] text-slate-500 mt-0.5">{stat.detail}</div>
+                    <div className="text-xs font-bold text-slate-700 mt-1.5 break-words">{stat.label}</div>
+                    <div className="text-[11px] text-slate-500 mt-0.5 break-words">{stat.detail}</div>
                     <div className="mt-4 h-1 w-full rounded-full bg-slate-100 overflow-hidden">
                       <div className="h-full w-2/3 group-hover:w-full bg-gradient-to-r from-[#1B4F8A] to-amber-500 rounded-full transition-all duration-500" />
                     </div>

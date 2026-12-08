@@ -294,7 +294,7 @@ export function PageHero({
 
           {Array.isArray(stats) && stats.length > 0 && (
             <div
-              className="lg:col-span-4 grid grid-cols-3 lg:grid-cols-1 gap-2.5 transition-all duration-700 delay-200"
+              className="lg:col-span-4 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-2.5 transition-all duration-700 delay-200 min-w-0"
               style={{
                 opacity: entered ? 1 : 0,
                 transform: entered ? 'none' : 'translateY(22px)',
@@ -303,12 +303,12 @@ export function PageHero({
               {stats.map((st, idx) => (
                 <div
                   key={idx}
-                  className="rounded-2xl bg-white/10 hover:bg-white/15 backdrop-blur-md border border-white/20 px-4 py-3 flex items-center justify-between gap-3 shadow-lg transition-all"
+                  className="rounded-2xl bg-white/10 hover:bg-white/15 backdrop-blur-md border border-white/20 px-4 py-3 flex items-center justify-between sm:flex-col-reverse sm:items-start sm:justify-center lg:flex-row lg:items-center lg:justify-between gap-3 sm:gap-1 lg:gap-3 shadow-lg transition-all min-w-0 overflow-hidden"
                 >
-                  <span className="text-[11px] sm:text-xs text-sky-100/90 font-medium leading-tight">
+                  <span className="text-xs text-sky-100/90 font-medium leading-snug break-words min-w-0">
                     {st.label}
                   </span>
-                  <span className="text-base sm:text-xl font-black text-amber-300 shrink-0 tabular-nums">
+                  <span className="text-base sm:text-lg lg:text-xl font-black text-amber-300 shrink-0 sm:shrink lg:shrink-0 tabular-nums leading-tight break-words max-w-full text-right sm:text-left lg:text-right">
                     {st.value}
                   </span>
                 </div>

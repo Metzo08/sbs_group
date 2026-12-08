@@ -4,8 +4,23 @@ import { MapPin, Calendar, Building2, X, ChevronLeft, ChevronRight, Layers, Sear
 import { PageHero, Reveal } from '../components/MotionEffects';
 import { useSbsData } from '../context/SbsDataContext';
 
+function getProjectImages(p) {
+  if (Array.isArray(p?.images) && p.images.length > 0) return p.images;
+  if (Array.isArray(p?.gallery) && p.gallery.length > 0) return p.gallery;
+  if (p?.cover) return [p.cover];
+  if (p?.image) return [p.image];
+  return ['/img/hero-realisations.jpg'];
+}
+
 export default function RealisationsPage() {
-  const { projects: SBS_PROJECTS, projectCategories: SBS_PROJECT_CATEGORIES } = useSbsData();
+  const { projects: rawProjects, projectCategories: SBS_PROJECT_CATEGORIES } = useSbsData();
+  const SBS_PROJECTS = (Array.isArray(rawProjects) ? rawProjects : []).map((p) => ({
+    ...p,
+    images: getProjectImages(p),
+    summary: p.summary || p.description || '',
+    domain: p.domain || p.category || '',
+    synergies: Array.isArray(p.synergies) ? p.synergies : [],
+  }));
   const [selectedCategory, setSelectedCategory] = useState('Tous les chantiers');
   const [query, setQuery] = useState('');
   const [activeProject, setActiveProject] = useState(null);
@@ -17,10 +32,10 @@ export default function RealisationsPage() {
     const q = query.trim().toLowerCase();
     const matchQuery =
       !q ||
-      p.title.toLowerCase().includes(q) ||
-      p.client.toLowerCase().includes(q) ||
-      p.location.toLowerCase().includes(q) ||
-      p.domain.toLowerCase().includes(q);
+      String(p.title || '').toLowerCase().includes(q) ||
+      String(p.client || '').toLowerCase().includes(q) ||
+      String(p.location || '').toLowerCase().includes(q) ||
+      String(p.domain || '').toLowerCase().includes(q);
     return matchCat && matchQuery;
   });
 
