@@ -794,9 +794,17 @@ export const SBS_OFFICE_SLIDES = [
     id: 'accueil-coordination',
     image: '/img/locaux/accueil-secretariat.jpg',
     badge: 'Pôle administratif',
-    title: 'Espace accueil, réception des dossiers & secrétariat technique',
+    title: 'Espace accueil, réception des clients & secrétariat administratif',
     description:
-      "Réception des cahiers d'offres clients, gestion du courrier officiel et accompagnement administratif des maîtres d'ouvrage.",
+      "Accueil et réception des clients et visiteurs, gestion du courrier officiel, secrétariat et accompagnement administratif des maîtres d'ouvrage.",
+  },
+  {
+    id: 'bureau-methodes',
+    image: '/img/locaux/local-03.jpeg',
+    badge: 'Bureau des méthodes',
+    title: 'Réception des cahiers d’offres, chiffrage Excel/Word/PDF & MS Project',
+    description:
+      "Réception et analyse des cahiers d'offres clients (DAO), études de prix DQE/BPU sous Excel, mémoires techniques Word/PDF et élaboration des plannings d'exécution sous MS Project.",
   },
   {
     id: 'open-space-administratif',
@@ -805,14 +813,6 @@ export const SBS_OFFICE_SLIDES = [
     title: 'Circuit de validation & transmission des pièces techniques',
     description:
       'Traitement structuré des attachements, situations de travaux, dossiers administratifs et pièces de marchés publics et privés.',
-  },
-  {
-    id: 'bureau-methodes',
-    image: '/img/locaux/local-03.jpeg',
-    badge: 'Bureau des méthodes',
-    title: 'Cellule chiffrage Excel, Word, PDF & planification MS Project',
-    description:
-      "Analyse des cahiers d'offres clients, études de prix DQE/BPU sous Excel et élaboration des plannings d'exécution sous MS Project.",
   },
 ];
 
