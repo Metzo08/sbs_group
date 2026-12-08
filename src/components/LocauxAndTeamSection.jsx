@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ChevronLeft,
   ChevronRight,
@@ -32,12 +33,18 @@ export default function LocauxAndTeamSection({ showLocaux = true, showTeam = tru
   }, [showLocaux, paused]);
 
   useEffect(() => {
+    if (!lightbox) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKey = (e) => {
       if (e.key === 'Escape') setLightbox(null);
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [lightbox]);
 
   const filteredTeam =
     orgFilter === 'all'
@@ -391,33 +398,38 @@ export default function LocauxAndTeamSection({ showLocaux = true, showTeam = tru
         </section>
       )}
 
-      {/* Modale Lightbox */}
-      {lightbox && (
-        <div
-          onClick={() => setLightbox(null)}
-          className="fixed inset-0 z-[100] bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4"
-        >
+      {/* Modale Lightbox centrée sur tout l'écran (createPortal sur document.body) */}
+      {typeof document !== 'undefined' &&
+        lightbox &&
+        createPortal(
           <div
-            onClick={(e) => e.stopPropagation()}
-            className="animate-modal-enter relative max-w-4xl w-full flex flex-col items-center"
+            onClick={() => setLightbox(null)}
+            className="fixed inset-0 z-[9999] bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4"
           >
-            <button
-              type="button"
-              onClick={() => setLightbox(null)}
-              className="self-end mb-2 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition"
-              aria-label="Fermer"
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="animate-modal-enter relative max-w-4xl w-full flex flex-col items-center justify-center"
             >
-              <X className="w-5 h-5" />
-            </button>
-            <img
-              src={lightbox.src}
-              alt={lightbox.caption}
-              className="max-h-[82vh] w-auto rounded-2xl shadow-2xl object-contain bg-black"
-            />
-            <p className="mt-3 text-sm font-semibold text-white text-center">{lightbox.caption}</p>
-          </div>
-        </div>
-      )}
+              <button
+                type="button"
+                onClick={() => setLightbox(null)}
+                className="self-end mb-2 p-2 rounded-full bg-white/15 hover:bg-white/25 text-white transition"
+                aria-label="Fermer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+              <img
+                src={lightbox.src}
+                alt={lightbox.caption}
+                className="max-h-[78vh] max-w-full w-auto mx-auto rounded-2xl shadow-2xl object-contain bg-black"
+              />
+              <p className="mt-3 text-sm font-semibold text-white text-center px-2">
+                {lightbox.caption}
+              </p>
+            </div>
+          </div>,
+          document.body
+        )}
     </>
   );
 }
