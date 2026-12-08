@@ -99,10 +99,10 @@ export default function Footer() {
                 <strong className="text-white">DAF :</strong> Mme Oumy DIOP
               </li>
               <li>
-                <strong className="text-white">Méthodes &amp; Commercial :</strong> Mme Mareme DIOP
+                <strong className="text-white">Méthodes &amp; commercial :</strong> Mme Mareme DIOP
               </li>
               <li>
-                <strong className="text-white">DT &amp; QHSE :</strong> Direction Travaux &amp; QHSE
+                <strong className="text-white">DT &amp; QHSE :</strong> Direction travaux &amp; QHSE
               </li>
             </ul>
           </div>
@@ -118,9 +118,28 @@ export default function Footer() {
               <div className="flex items-start gap-2.5">
                 <Phone className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
                 <div className="space-y-0.5">
-                  <div>{SBS_COMPANY.phones[0]}</div>
                   <div>
-                    {SBS_COMPANY.phones[1]} / {SBS_COMPANY.phones[2]}
+                    <a
+                      href={`tel:${String(SBS_COMPANY.phones[0] || '').replace(/\s+/g, '')}`}
+                      className="hover:text-white transition-colors"
+                    >
+                      {SBS_COMPANY.phones[0]}
+                    </a>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-x-1.5">
+                    <a
+                      href={`tel:${String(SBS_COMPANY.phones[1] || '').replace(/\s+/g, '')}`}
+                      className="hover:text-white transition-colors"
+                    >
+                      {SBS_COMPANY.phones[1]}
+                    </a>
+                    <span>/</span>
+                    <a
+                      href={`tel:${String(SBS_COMPANY.phones[2] || '').replace(/\s+/g, '')}`}
+                      className="hover:text-white transition-colors"
+                    >
+                      {SBS_COMPANY.phones[2]}
+                    </a>
                   </div>
                 </div>
               </div>

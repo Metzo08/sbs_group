@@ -282,7 +282,7 @@ export default function AdminPage() {
             <div className="flex flex-wrap items-center gap-2">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-amber-300 text-xs font-bold">
                 <HardHat className="w-3.5 h-3.5" />
-                Espace Direction travaux · SB-S GROUP
+                Espace direction travaux · SB-S GROUP
               </div>
               {dbHealth && (
                 <div
@@ -357,7 +357,7 @@ export default function AdminPage() {
                   Cahiers d’offres reçus (Excel, Word, PDF, MS Project)
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Réception sécurisée avec validation binaire · Traitement Bureau des Méthodes (Mme
+                  Réception sécurisée avec validation binaire · Traitement bureau des méthodes (Mme
                   Mareme DIOP).
                 </p>
               </div>

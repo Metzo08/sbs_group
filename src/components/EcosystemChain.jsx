@@ -84,10 +84,13 @@ export default function EcosystemChain({ compact = false }) {
                 {active.flowLabel}
               </span>
               <span className="text-slate-300">Responsable : {active.leader}</span>
-              <span className="inline-flex items-center gap-1 text-amber-300 font-semibold">
+              <a
+                href={`tel:${String(active.phone || '').replace(/\s+/g, '')}`}
+                className="inline-flex items-center gap-1 text-amber-300 hover:text-amber-200 font-semibold transition-colors"
+              >
                 <Phone className="w-3.5 h-3.5" />
                 {active.phone}
-              </span>
+              </a>
             </div>
           </div>
 

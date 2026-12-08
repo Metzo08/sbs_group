@@ -151,7 +151,7 @@ export async function runInitAndSeed() {
     await dbQuery(
       `INSERT INTO sbs_site_content (entity_slug, content_key, payload)
        VALUES ('sbs-group', $1, $2::jsonb)
-       ON CONFLICT (entity_slug, content_key) DO NOTHING`,
+       ON CONFLICT (entity_slug, content_key) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`,
       [key, JSON.stringify(payload)]
     );
   }

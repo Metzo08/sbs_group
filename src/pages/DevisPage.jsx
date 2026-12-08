@@ -91,8 +91,8 @@ export default function DevisPage() {
   const buildSummaryText = (aoId) => {
     const fileNames = files.length ? files.map((f) => f.name).join(', ') : 'À transmettre par email';
     return [
-      'Bonjour SB-S GROUP (Bureau des Méthodes & Service Commercial),',
-      `Dépôt de Cahier d'Offres (DAO) · Réf : ${aoId}`,
+      'Bonjour SB-S GROUP (bureau des méthodes & service commercial),',
+      `Dépôt de cahier d'offres (DAO) · Réf : ${aoId}`,
       reference ? `Référence marché : ${reference}` : '',
       `Maître d'ouvrage / Société : ${clientName}`,
       `Téléphone : ${clientPhone}`,
@@ -173,14 +173,14 @@ export default function DevisPage() {
   return (
     <div className="bg-slate-50 min-h-screen">
       <PageHero
-        badge="Bureau des Méthodes · Excel · Word · PDF · MS Project"
+        badge="Bureau des méthodes · Excel · Word · PDF · MS Project"
         title="Déposez votre"
         highlight="cahier d’offres (DAO)"
-        subtitle="Chez SB-S GROUP, chaque étude de prix et mémoire technique est élaboré directement à partir de votre cahier d’offres client. Transmettez vos pièces Excel, Word, PDF ou MS Project à notre Bureau des Méthodes."
+        subtitle="Chez SB-S GROUP, chaque étude de prix et mémoire technique est élaboré directement à partir de votre cahier d’offres client. Transmettez vos pièces Excel, Word, PDF ou MS Project à notre bureau des méthodes."
         breadcrumb="Cahier d’offres (DAO)"
         bgImage="/img/hero-devis.jpg"
         stats={[
-          { label: 'Outils de travail', value: '4 Formats' },
+          { label: 'Outils de travail', value: '4 formats' },
           { label: 'Corps d’état couverts', value: '08' },
           { label: 'Accusé de réception', value: 'Immédiat' },
         ]}
@@ -241,8 +241,8 @@ export default function DevisPage() {
               </div>
               <p className="text-xs sm:text-sm text-slate-600 mt-1.5">
                 Renseignez vos coordonnées et joignez vos fichiers (DQE/BPU Excel, CCTP Word, plans
-                PDF, planning MS Project). Votre dossier est traité par le Bureau des Méthodes &amp;
-                Service Commercial (Mme Mareme DIOP).
+                PDF, planning MS Project). Votre dossier est traité par le bureau des méthodes &amp;
+                service commercial (Mme Mareme DIOP).
               </p>
             </div>
 
@@ -352,7 +352,7 @@ export default function DevisPage() {
             {/* Zone Drag & Drop pour les pièces du Cahier d'Offres */}
             <div>
               <label className="text-xs font-bold text-slate-700 block mb-1.5">
-                Pièces du Cahier d’Offres (Excel, Word, PDF, MS Project, ZIP)
+                Pièces du cahier d’offres (Excel, Word, PDF, MS Project, ZIP)
               </label>
               <div
                 onClick={() => fileInputRef.current?.click()}
@@ -461,7 +461,7 @@ export default function DevisPage() {
               <Send className="w-4 h-4" />
               {submitting
                 ? 'Réception et vérification sécurisée en cours...'
-                : 'Transmettre mon cahier d’offres au Bureau des Méthodes'}
+                : 'Transmettre mon cahier d’offres au bureau des méthodes'}
             </button>
 
             {submittedRef && (
@@ -472,7 +472,7 @@ export default function DevisPage() {
                 </div>
                 <p className="text-xs text-emerald-900 leading-relaxed">
                   Votre dossier ({submittedRef.filesCount} pièce(s) vérifiée(s) et archivée(s)) est
-                  désormais disponible dans l’espace Direction &amp; Bureau des Méthodes (Mme Mareme
+                  désormais disponible dans l’espace direction &amp; bureau des méthodes (Mme Mareme
                   DIOP).
                 </p>
                 {submittedRef.savedFiles && submittedRef.savedFiles.length > 0 && (
@@ -506,11 +506,11 @@ export default function DevisPage() {
                     className="btn-tactile inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"
                   >
                     <Send className="w-4 h-4" />
-                    Notifier sur WhatsApp Bureau des Méthodes
+                    Notifier sur WhatsApp (bureau des méthodes)
                   </a>
                   <a
                     href={`mailto:${SBS_COMPANY.email}?subject=${encodeURIComponent(
-                      `Cahier d'Offres ${submittedRef.id} — ${clientName}`
+                      `Cahier d'offres ${submittedRef.id} : ${clientName}`
                     )}&body=${encodeURIComponent(submittedRef.summary)}`}
                     className="btn-tactile inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1B4F8A] hover:bg-[#153E6E] text-white text-xs font-bold"
                   >

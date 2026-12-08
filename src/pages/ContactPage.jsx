@@ -24,7 +24,7 @@ const RDV_MODES = [
 const RDV_SLOTS = ['09h00', '10h30', '12h00', '14h30', '16h00'];
 
 const RDV_CONTACTS = [
-  'Direction technique & Bureau des Méthodes',
+  'Direction technique & bureau des méthodes',
   'Direction travaux & suivi chantiers',
   'Direction générale (Mr. Magatte NIANG)',
 ];
@@ -187,9 +187,16 @@ export default function ContactPage() {
                   <Phone className="w-5 h-5 text-sky-400 shrink-0 mt-0.5" />
                   <div>
                     <div className="font-bold text-white">Standard &amp; direction</div>
-                    <div className="text-slate-300 text-xs mt-0.5 space-y-0.5">
+                    <div className="text-slate-300 text-xs mt-0.5 space-y-1">
                       {SBS_COMPANY.phones.map((p) => (
-                        <div key={p}>{p}</div>
+                        <div key={p}>
+                          <a
+                            href={`tel:${String(p).replace(/\s+/g, '')}`}
+                            className="hover:text-white underline-offset-2 hover:underline transition-colors"
+                          >
+                            {p}
+                          </a>
+                        </div>
                       ))}
                     </div>
                   </div>
@@ -199,10 +206,24 @@ export default function ContactPage() {
                   <Mail className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
                   <div>
                     <div className="font-bold text-white">Emails</div>
-                    <div className="text-slate-300 text-xs mt-0.5 space-y-0.5">
-                      <div>{SBS_COMPANY.email}</div>
+                    <div className="text-slate-300 text-xs mt-0.5 space-y-1">
+                      <div>
+                        <a
+                          href={`mailto:${SBS_COMPANY.email}`}
+                          className="hover:text-white underline-offset-2 hover:underline transition-colors"
+                        >
+                          {SBS_COMPANY.email}
+                        </a>
+                      </div>
                       {SBS_COMPANY.secondaryEmails.map((em) => (
-                        <div key={em}>{em}</div>
+                        <div key={em}>
+                          <a
+                            href={`mailto:${em}`}
+                            className="hover:text-white underline-offset-2 hover:underline transition-colors"
+                          >
+                            {em}
+                          </a>
+                        </div>
                       ))}
                     </div>
                   </div>

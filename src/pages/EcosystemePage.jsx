@@ -153,10 +153,13 @@ export default function EcosystemePage() {
                         {ent.flowLabel}
                       </div>
                       <div className="text-slate-500">Direction : {ent.leader}</div>
-                      <div className="text-slate-600 font-semibold inline-flex items-center gap-1">
+                      <a
+                        href={`tel:${String(ent.phone || '').replace(/\s+/g, '')}`}
+                        className="text-slate-600 hover:text-[#1B4F8A] font-semibold inline-flex items-center gap-1 transition-colors"
+                      >
                         <Phone className="w-3 h-3 text-[#1B4F8A]" />
                         {ent.phone}
-                      </div>
+                      </a>
                     </div>
                   </div>
 
@@ -166,7 +169,7 @@ export default function EcosystemePage() {
                         to="/admin"
                         className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1B4F8A] hover:underline"
                       >
-                        Ouvrir Direction travaux <ArrowRight className="w-3.5 h-3.5" />
+                        Ouvrir la direction travaux <ArrowRight className="w-3.5 h-3.5" />
                       </Link>
                     ) : (
                       <a

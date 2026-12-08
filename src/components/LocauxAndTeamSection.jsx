@@ -129,7 +129,7 @@ export default function LocauxAndTeamSection({ showLocaux = true, showTeam = tru
                   </h2>
                   <p className="text-sm text-slate-600 mt-2 leading-relaxed">
                     Découvrez nos bureaux opérationnels : hall d’accueil, Service Administratif et
-                    Financier (DAF), Bureau des Méthodes (Excel, Word, PDF, MS Project) et pôle de
+                    financier (DAF), bureau des méthodes (Excel, Word, PDF, MS Project) et pôle de
                     coordination chantier.
                   </p>
                 </div>

@@ -38,16 +38,16 @@ export default function AboutPage() {
               Une entreprise générale de construction structurée et autonome
             </h2>
             <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-              Fondée en {SBS_COMPANY.foundedYear} et dirigée par son Directeur Général{' '}
+              Fondée en {SBS_COMPANY.foundedYear} et dirigée par son directeur général{' '}
               <strong className="text-[#0A192F]">{SBS_COMPANY.director}</strong>,{' '}
               <strong className="text-[#0A192F]">SB-S GROUP</strong> est une société organisée
-              autour d’une gouvernance complète (DG, DGA, DAF, Bureau des Méthodes &amp; Service
-              Commercial, Direction Technique / Conducteur des Travaux et QHSE), dédiée à
+              autour d’une gouvernance complète (DG, DGA, DAF, bureau des méthodes &amp; service
+              commercial, direction technique / conducteur des travaux et QHSE), dédiée à
               l’exécution des travaux de construction : bâtiment, travaux publics, constructions
               métalliques, ouvrages d’art, hydraulique, assainissement, énergie et plomberie.
             </p>
             <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-              Notre Bureau des Méthodes étudie directement les cahiers d’offres de nos clients à
+              Notre bureau des méthodes étudie directement les cahiers d’offres de nos clients à
               l’aide de nos outils professionnels (<strong>Excel, Word, PDF et MS Project</strong>)
               pour garantir des offres chiffrées fiables, des plannings maîtrisés et une exécution
               conforme aux normes Eurocodes et DTU.

@@ -169,8 +169,8 @@ export default function HomePage() {
 
             <p className="text-base sm:text-lg text-slate-100 leading-relaxed max-w-xl drop-shadow-sm">
               « {SBS_COMPANY.slogan} » · Entreprise générale de construction et de génie civil,
-              dotée d’une organisation structurée (DG, DGA, DAF, Direction Technique, Bureau des
-              Méthodes &amp; QHSE) au Sénégal et en Côte d’Ivoire.
+              dotée d’une organisation structurée (DG, DGA, DAF, direction technique, bureau des
+              méthodes &amp; QHSE) au Sénégal et en Côte d’Ivoire.
             </p>
 
             <div className="flex flex-wrap items-center gap-3.5 pt-2">
@@ -514,14 +514,14 @@ export default function HomePage() {
         <div className="absolute inset-0 bg-blueprint-grid opacity-30 pointer-events-none" />
         <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-5">
           <span className="inline-block px-3.5 py-1 rounded-full bg-white/10 border border-white/20 text-sky-200 text-xs font-bold">
-            Bureau des Méthodes · Outils : Excel, Word, PDF &amp; MS Project
+            Bureau des méthodes · Outils : Excel, Word, PDF &amp; MS Project
           </span>
           <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight">
-            Vous disposez d’un Cahier d’Offres (DAO) à chiffrer ?
+            Vous disposez d’un cahier d’offres (DAO) à chiffrer ?
           </h2>
           <p className="text-sm sm:text-base text-slate-300 max-w-2xl mx-auto">
             Transmettez vos dossiers techniques (DQE/BPU Excel, CCTP Word, plans PDF, plannings MS
-            Project) directement à notre Bureau des Méthodes basé à Mbao.
+            Project) directement à notre bureau des méthodes basé à Mbao.
           </p>
           <div className="flex flex-wrap justify-center gap-3 pt-2">
             <Link
