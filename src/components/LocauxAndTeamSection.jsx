@@ -9,6 +9,7 @@ import {
   Maximize2,
   X,
   ArrowRight,
+  ExternalLink,
 } from 'lucide-react';
 import { Link } from '../context/RouterContext';
 import { useSbsData } from '../context/SbsDataContext';
@@ -295,7 +296,7 @@ export default function LocauxAndTeamSection({ showLocaux = true, showTeam = tru
                 <div className="max-w-2xl">
                   <span className="inline-flex items-center gap-2 text-xs font-bold tracking-wider text-[#1B4F8A]">
                     <Users className="w-4 h-4" />
-                    Gouvernance & Capital Humain
+                    Gouvernance &amp; capital humain
                   </span>
                   <h2 className="text-2xl sm:text-4xl font-extrabold text-[#0A192F] tracking-tight mt-1.5">
                     Une entreprise structurée : DG, DGA, DAF, DT & QHSE
@@ -311,7 +312,7 @@ export default function LocauxAndTeamSection({ showLocaux = true, showTeam = tru
                   {[
                     { key: 'all', label: `Toute l'équipe (${SBS_STAFF_TEAM.length})` },
                     { key: 'direction', label: 'Direction & DAF' },
-                    { key: 'technique', label: 'Méthodes, Travaux & QHSE' },
+                    { key: 'technique', label: 'Méthodes, travaux & QHSE' },
                     { key: 'filiales', label: 'SB-S Industrie & Logistik' },
                   ].map((tab) => (
                     <button
@@ -362,7 +363,24 @@ export default function LocauxAndTeamSection({ showLocaux = true, showTeam = tru
                     </p>
                   </div>
                   <div className="mx-auto grid max-w-2xl grid-cols-1 gap-5 sm:grid-cols-2">
-                    {visibleGroupEntities.map((member) => renderResponsibility(member))}
+                    {visibleGroupEntities.map((member) => (
+                      <div key={member.id} className="space-y-2.5">
+                        {renderResponsibility(member)}
+                        {member.url && (
+                          <div className="flex justify-center">
+                            <a
+                              href={member.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 rounded-xl border border-[#1B4F8A]/25 bg-white px-3.5 py-2 text-xs font-bold text-[#1B4F8A] shadow-xs transition hover:border-[#1B4F8A] hover:bg-[#1B4F8A] hover:text-white"
+                            >
+                              Découvrir {member.entity}
+                              <ExternalLink className="w-3.5 h-3.5" />
+                            </a>
+                          </div>
+                        )}
+                      </div>
+                    ))}
                   </div>
                 </div>
               )}
