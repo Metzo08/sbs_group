@@ -778,9 +778,9 @@ export const SBS_OFFICE_SLIDES = [
     id: 'hall-daf',
     image: '/img/locaux/local-06.jpeg',
     badge: 'Siège social · Mbao',
-    title: 'Hall institutionnel & Service administratif et financier (DAF)',
+    title: 'Hall institutionnel & service administratif et financier (DAF)',
     description:
-      'Accueil officiel de Stein Bauer Sénégal Group (Mbao Ville Neuve, Villa S/04), consignes QHSE affichées et accès direct au Service Administratif et Financier.',
+      'Accueil officiel de Stein Bauer Sénégal Group (Mbao Ville Neuve, Villa S/04), consignes QHSE affichées et accès direct au service administratif et financier.',
   },
   {
     id: 'direction-operations',
@@ -792,7 +792,7 @@ export const SBS_OFFICE_SLIDES = [
   },
   {
     id: 'accueil-coordination',
-    image: '/img/locaux/local-01.jpeg',
+    image: '/img/locaux/accueil-secretariat.jpg',
     badge: 'Pôle administratif',
     title: 'Espace accueil, réception des dossiers & secrétariat technique',
     description:
