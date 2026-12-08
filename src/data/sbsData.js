@@ -317,6 +317,8 @@ export const SBS_PARTNERS = [
   { name: 'Polytech Entreprise', sub: 'Études & réalisations industrielles', logo: '/img/partners/polytech.svg' },
   { name: 'Solene Afrique', sub: 'Équipements & stockage', logo: '/img/partners/solene.webp' },
   { name: 'Press High-Tech', sub: 'Immobilier commercial Sandaga', logo: '/img/partners/press-hightech.svg' },
+  { name: 'Institut Pasteur de Dakar', sub: 'Santé publique & recherche biomédicale', logo: '/img/partners/institut-pasteur-dakar.png' },
+  { name: 'Industry Partner Sarl', sub: 'Partenaire industriel & technique', logo: '/img/partners/industry-partner.png' },
   { name: 'SERMA BTP', sub: 'Ingénierie & modélisation 3D/BIM', logo: '/img/partners/serma-btp.jpg' },
 ];
 
