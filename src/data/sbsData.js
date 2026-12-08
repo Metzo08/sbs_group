@@ -800,7 +800,7 @@ export const SBS_OFFICE_SLIDES = [
   },
   {
     id: 'bureau-methodes',
-    image: '/img/locaux/local-03.jpeg',
+    image: '/img/locaux/bureau-methodes.jpg',
     badge: 'Bureau des méthodes',
     title: 'Réception des cahiers d’offres, chiffrage Excel/Word/PDF & MS Project',
     description:
