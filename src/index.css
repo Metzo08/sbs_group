@@ -1,0 +1,254 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  }
+}
+
+/* Grille architecturale subtile */
+.bg-blueprint-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.bg-blueprint-light {
+  background-image:
+    linear-gradient(to right, rgba(27, 79, 138, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(27, 79, 138, 0.05) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Effet Ken Burns lent sur le Hero HD */
+@keyframes kenBurnsSlow {
+  0% {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.09) translate3d(-1%, -0.5%, 0);
+  }
+  100% {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+}
+
+.animate-ken-burns {
+  animation: kenBurnsSlow 28s ease-in-out infinite;
+}
+
+/* Transition de page propre (transform: none à la fin pour préserver position: fixed) */
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-page-enter {
+  animation: pageEnter 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Carrousel partenaires continu */
+@keyframes marqueePartners {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee-partners {
+  display: flex;
+  width: max-content;
+  animation: marqueePartners 32s linear infinite;
+}
+
+.animate-marquee-partners:hover {
+  animation-play-state: paused;
+}
+
+/* Ligne de flux lumineuse dans la chaîne écosystème */
+@keyframes flowPulse {
+  0%, 100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.animate-flow-pulse {
+  animation: flowPulse 2.4s ease-in-out infinite;
+}
+
+/* Transition fluide 1 par 1 du carrousel des 8 domaines */
+@keyframes domainSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(22px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-domain-slide {
+  animation: domainSlideIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes progressFill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.animate-progress-fill {
+  transform-origin: left;
+  animation: progressFill 4.8s linear forwards;
+}
+
+/* Texte dégradé animé pour les 8 domaines dans le Hero (style SERMA BTP) */
+@keyframes gradientShift {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.animated-gradient-text-sbs {
+  background: linear-gradient(90deg, #7dd3fc 0%, #ffffff 35%, #fbbf24 70%, #7dd3fc 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradientShift 5s ease infinite;
+}
+
+/* Faisceau lumineux architectural subtil */
+@keyframes archScan {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.7;
+  }
+  85% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translateY(82vh);
+    opacity: 0;
+  }
+}
+
+.animate-arch-scan {
+  animation: archScan 9s ease-in-out infinite;
+}
+
+/* Respect accessibilité reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .animate-ken-burns,
+  .animate-marquee-partners,
+  .animate-flow-pulse,
+  .animate-page-enter {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+
+/* === Skill /animate (Emil Kowalski) — Micro-interactions GPU & Accessibilité === */
+@keyframes modalEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-modal-enter {
+  animation: modalEnter 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes drawerEnter {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-drawer-enter {
+  transform-origin: top center;
+  animation: drawerEnter 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes slideCaptionEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-slide-caption {
+  animation: slideCaptionEnter 380ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.btn-tactile {
+  transition: transform 140ms ease-out, background-color 160ms ease-out, border-color 160ms ease-out, box-shadow 160ms ease-out;
+}
+
+.btn-tactile:active {
+  transform: scale(0.975);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ken-burns,
+  .animate-marquee-partners,
+  .animate-flow-pulse,
+  .animate-domain-slide,
+  .animate-page-enter,
+  .animate-modal-enter,
+  .animate-drawer-enter,
+  .animate-slide-caption {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transform: none !important;
+  }
+  .btn-tactile:active {
+    transform: none !important;
+  }
+}
