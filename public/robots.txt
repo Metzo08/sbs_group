@@ -3,4 +3,4 @@ Allow: /
 Disallow: /api/
 Disallow: /admin
 
-Sitemap: https://sbs-group.sn/sitemap.xml
+Sitemap: https://www.sbs-group.sn/sitemap.xml

@@ -2,6 +2,7 @@ import React from 'react';
 import { RouterProvider, useRouter } from './context/RouterContext';
 import { SbsDataProvider } from './context/SbsDataContext';
 import { ScrollProgressBar } from './components/MotionEffects';
+import RouteSeo from './components/RouteSeo';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import HomePage from './pages/HomePage';
@@ -39,6 +40,7 @@ function AppShell() {
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-slate-900">
+      <RouteSeo />
       <ScrollProgressBar />
       <Navbar />
       <main key={path} className="flex-1 animate-page-enter">
