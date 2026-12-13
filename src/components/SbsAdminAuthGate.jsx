@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import QRCode from 'qrcode';
 import { ShieldCheck, Lock, KeyRound, Eye, EyeOff, LogOut, Copy, Check, AlertTriangle } from 'lucide-react';
 
@@ -219,69 +220,99 @@ export default function SbsAdminAuthGate({ children }) {
 
         {children}
 
-        {showPwdModal && (
-          <div className="fixed inset-0 z-50 bg-slate-950/70 flex items-center justify-center p-4">
-            <form onSubmit={handleChangePassword} className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
-              <h3 className="text-base font-extrabold text-slate-900">Changer le mot de passe administrateur</h3>
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Mot de passe actuel</label>
-                <input
-                  type="password"
-                  required
-                  value={pwdForm.currentPassword}
-                  onChange={(e) => setPwdForm((p) => ({ ...p, currentPassword: e.target.value }))}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Nouveau mot de passe (min. 10 caractères)</label>
-                <input
-                  type="password"
-                  required
-                  value={pwdForm.newPassword}
-                  onChange={(e) => setPwdForm((p) => ({ ...p, newPassword: e.target.value }))}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Confirmer le nouveau mot de passe</label>
-                <input
-                  type="password"
-                  required
-                  value={pwdForm.confirmPassword}
-                  onChange={(e) => setPwdForm((p) => ({ ...p, confirmPassword: e.target.value }))}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Code 2FA Authenticator (6 chiffres)</label>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={6}
-                  required
-                  value={pwdForm.totpCode}
-                  onChange={(e) => setPwdForm((p) => ({ ...p, totpCode: e.target.value }))}
-                  placeholder="000000"
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono tracking-widest text-center"
-                />
-              </div>
-              {pwdMsg && <p className="text-xs font-semibold text-[#c8102e]">{pwdMsg}</p>}
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setShowPwdModal(false)}
-                  className="px-4 py-2 rounded-lg border border-slate-300 text-xs font-bold"
-                >
-                  Fermer
-                </button>
-                <button type="submit" className="px-4 py-2 rounded-lg bg-[#c8102e] text-white text-xs font-bold">
-                  Mettre à jour
-                </button>
-              </div>
-            </form>
-          </div>
-        )}
+        {showPwdModal &&
+          typeof document !== 'undefined' &&
+          createPortal(
+            <div
+              className="fixed inset-0 z-[9999] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
+              onClick={(e) => {
+                if (e.target === e.currentTarget) setShowPwdModal(false);
+              }}
+            >
+              <form
+                onSubmit={handleChangePassword}
+                className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl my-auto border border-slate-200"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-base font-extrabold text-slate-900">Changer le mot de passe administrateur</h3>
+                  <button
+                    type="button"
+                    onClick={() => setShowPwdModal(false)}
+                    className="text-slate-400 hover:text-slate-700 text-lg font-bold leading-none px-1.5"
+                    aria-label="Fermer"
+                  >
+                    ×
+                  </button>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Mot de passe actuel</label>
+                  <input
+                    type="password"
+                    required
+                    autoFocus
+                    value={pwdForm.currentPassword}
+                    onChange={(e) => setPwdForm((p) => ({ ...p, currentPassword: e.target.value }))}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Nouveau mot de passe (min. 10 caractères)</label>
+                  <input
+                    type="password"
+                    required
+                    value={pwdForm.newPassword}
+                    onChange={(e) => setPwdForm((p) => ({ ...p, newPassword: e.target.value }))}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Confirmer le nouveau mot de passe</label>
+                  <input
+                    type="password"
+                    required
+                    value={pwdForm.confirmPassword}
+                    onChange={(e) => setPwdForm((p) => ({ ...p, confirmPassword: e.target.value }))}
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Code 2FA Authenticator (6 chiffres)</label>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={6}
+                    required
+                    value={pwdForm.totpCode}
+                    onChange={(e) => setPwdForm((p) => ({ ...p, totpCode: e.target.value }))}
+                    placeholder="000000"
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono tracking-widest text-center"
+                  />
+                </div>
+                {pwdMsg && (
+                  <p
+                    className={`text-xs font-semibold ${
+                      pwdMsg.includes('succès') ? 'text-emerald-700' : 'text-[#c8102e]'
+                    }`}
+                  >
+                    {pwdMsg}
+                  </p>
+                )}
+                <div className="flex justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowPwdModal(false)}
+                    className="px-4 py-2 rounded-lg border border-slate-300 text-xs font-bold hover:bg-slate-50"
+                  >
+                    Fermer
+                  </button>
+                  <button type="submit" className="px-4 py-2 rounded-lg bg-[#c8102e] text-white text-xs font-bold hover:bg-red-700">
+                    Mettre à jour
+                  </button>
+                </div>
+              </form>
+            </div>,
+            document.body
+          )}
       </div>
     );
   }
