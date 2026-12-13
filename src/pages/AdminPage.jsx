@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useSbsData } from '../context/SbsDataContext';
 import OffersSuiteAdmin from '../components/OffersSuiteAdmin';
+import SbsAdminAuthGate from '../components/SbsAdminAuthGate';
 
 const STORAGE_KEY = 'sbs_group_direction_travaux_v1';
 
@@ -269,6 +270,7 @@ export default function AdminPage() {
   };
 
   return (
+    <SbsAdminAuthGate>
     <div className="min-h-screen bg-slate-50 py-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         {/* En-tête Direction Travaux avec fond architectural HD */}
@@ -689,5 +691,6 @@ export default function AdminPage() {
         )}
       </div>
     </div>
+    </SbsAdminAuthGate>
   );
 }

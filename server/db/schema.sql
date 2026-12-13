@@ -201,6 +201,23 @@ CREATE TABLE IF NOT EXISTS sbs_offres_archives (
 );
 CREATE INDEX IF NOT EXISTS idx_sbs_offres_arch_type_year ON sbs_offres_archives (entity_slug, doc_type, doc_year DESC, seq_number DESC);
 
+-- 11. Comptes administrateurs sécurisés (hash scrypt uniquement + 2FA TOTP RFC 6238)
+CREATE TABLE IF NOT EXISTS sbs_admin_users (
+  id VARCHAR(64) PRIMARY KEY,
+  entity_slug VARCHAR(64) NOT NULL DEFAULT 'sbs-group',
+  username VARCHAR(120) NOT NULL UNIQUE,
+  display_name VARCHAR(180) NOT NULL,
+  email VARCHAR(180) DEFAULT '',
+  role VARCHAR(60) NOT NULL DEFAULT 'ADMIN',
+  password_hash TEXT NOT NULL,
+  totp_secret TEXT NOT NULL,
+  totp_enabled BOOLEAN NOT NULL DEFAULT FALSE,
+  recovery_codes_hash JSONB NOT NULL DEFAULT '[]'::jsonb,
+  last_login_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 INSERT INTO sbs_schema_migrations (version)
-VALUES ('20261208_001_initial_multi_entity_10tb_ready'), ('20261213_002_offres_registre_archives')
+VALUES ('20261208_001_initial_multi_entity_10tb_ready'), ('20261213_002_offres_registre_archives'), ('20261213_003_admin_2fa_totp')
 ON CONFLICT (version) DO NOTHING;

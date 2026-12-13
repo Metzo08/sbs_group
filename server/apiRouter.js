@@ -5,6 +5,7 @@ import { fileURLToPath } from 'url';
 import { dbQuery, checkDbHealth } from './db/pool.js';
 import { daoApiMiddleware } from './daoApi.js';
 import { handleOffersApi } from './offersApi.js';
+import { handleAdminAuthApi, getAuthenticatedAdmin } from './auth2fa.js';
 import {
   SBS_COMPANY,
   SBS_KEY_FIGURES,
@@ -133,6 +134,26 @@ export function sbsApiMiddleware(req, res, next) {
   const urlObj = new URL(rawUrl, 'http://127.0.0.1');
   const pathname = urlObj.pathname.replace(/\/+$/, '');
   const method = (req.method || 'GET').toUpperCase();
+
+  // 0. Authentification Admin + 2FA TOTP (RFC 6238)
+  if (pathname.startsWith('/api/admin/auth/')) {
+    handleAdminAuthApi(req, res, pathname, method, sendJson, readJsonBody).catch((err) => {
+      if (!res.writableEnded) sendJson(res, 500, { ok: false, error: err.message });
+    });
+    return;
+  }
+
+  // Protection des routes d'écriture admin (offres, archives, chantiers, flux, gestion DAO)
+  const isProtectedAdminWrite =
+    (pathname.startsWith('/api/offres-registre') ||
+      pathname.startsWith('/api/offres-archives') ||
+      pathname.startsWith('/api/sites') ||
+      pathname.startsWith('/api/dispatches')) ||
+    (pathname.startsWith('/api/cahiers-offres/') && (method === 'PATCH' || method === 'DELETE'));
+
+  if (isProtectedAdminWrite && !getAuthenticatedAdmin(req)) {
+    return sendJson(res, 401, { ok: false, error: 'Authentification administrateur avec 2FA requise.' });
+  }
 
   // 1. Santé plateforme & PostgreSQL 17
   if (pathname === '/api/health' && method === 'GET') {
