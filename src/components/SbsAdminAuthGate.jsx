@@ -48,7 +48,14 @@ export default function SbsAdminAuthGate({ children }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username: username.trim(), password }),
       });
-      const data = await res.json();
+      const rawText = await res.text();
+      let data = {};
+      try {
+        data = rawText ? JSON.parse(rawText) : {};
+      } catch {
+        setError(`Réponse serveur invalide (HTTP ${res.status}). Réessayez dans un instant.`);
+        return;
+      }
       if (!res.ok) {
         setError(data.error || 'Identifiant ou mot de passe incorrect.');
         return;

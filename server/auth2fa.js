@@ -200,6 +200,23 @@ export function getAuthenticatedAdmin(req) {
 }
 
 async function ensureDefaultAdminUser() {
+  await dbQuery(`
+    CREATE TABLE IF NOT EXISTS sbs_admin_users (
+      id VARCHAR(64) PRIMARY KEY,
+      entity_slug VARCHAR(64) NOT NULL DEFAULT 'sbs-group',
+      username VARCHAR(80) NOT NULL UNIQUE,
+      display_name VARCHAR(160) NOT NULL,
+      email VARCHAR(200),
+      role VARCHAR(64) NOT NULL DEFAULT 'ADMIN',
+      password_hash TEXT NOT NULL,
+      totp_secret TEXT NOT NULL,
+      totp_enabled BOOLEAN NOT NULL DEFAULT FALSE,
+      recovery_codes_hash JSONB NOT NULL DEFAULT '[]'::jsonb,
+      last_login_at TIMESTAMPTZ,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `);
   const username = (process.env.SBS_ADMIN_USERNAME || 'admin-sbs').trim().toLowerCase();
   const res = await dbQuery(`SELECT * FROM sbs_admin_users WHERE LOWER(username) = $1 LIMIT 1`, [username]);
   if (res.rowCount > 0) return res.rows[0];
