@@ -4,6 +4,7 @@ import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import { dbQuery, checkDbHealth } from './db/pool.js';
 import { daoApiMiddleware } from './daoApi.js';
+import { handleOffersApi } from './offersApi.js';
 import {
   SBS_COMPANY,
   SBS_KEY_FIGURES,
@@ -573,6 +574,14 @@ export function sbsApiMiddleware(req, res, next) {
       })();
       return;
     }
+  }
+
+  // 2b. Planning des offres du lundi, Archivage DAO/DEVIS/OTF & Générateur d'offres
+  if (pathname.startsWith('/api/offres-registre') || pathname.startsWith('/api/offres-archives')) {
+    handleOffersApi(req, res, pathname, urlObj, method, sendJson, readJsonBody).catch((err) => {
+      if (!res.writableEnded) sendJson(res, 500, { ok: false, error: err.message });
+    });
+    return;
   }
 
   return sendJson(res, 404, { ok: false, error: `Route API inconnue : ${pathname}` });

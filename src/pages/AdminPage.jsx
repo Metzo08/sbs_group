@@ -13,6 +13,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { useSbsData } from '../context/SbsDataContext';
+import OffersSuiteAdmin from '../components/OffersSuiteAdmin';
 
 const STORAGE_KEY = 'sbs_group_direction_travaux_v1';
 
@@ -92,7 +93,7 @@ const DEFAULT_DISPATCHES = [
 
 export default function AdminPage() {
   const { entities: SBS_ECOSYSTEM_ENTITIES } = useSbsData();
-  const [tab, setTab] = useState('dao');
+  const [tab, setTab] = useState('offres');
   const [daoList, setDaoList] = useState([]);
   const [daoLoading, setDaoLoading] = useState(false);
   const [dbHealth, setDbHealth] = useState(null);
@@ -312,6 +313,18 @@ export default function AdminPage() {
           <div className="relative z-10 flex flex-wrap gap-2">
             <button
               type="button"
+              onClick={() => setTab('offres')}
+              className={`btn-tactile px-4 py-2.5 rounded-xl text-xs font-bold transition-all inline-flex items-center gap-1.5 ${
+                tab === 'offres'
+                  ? 'bg-[#c8102e] text-white shadow-md'
+                  : 'bg-white/10 text-slate-200 hover:bg-white/15'
+              }`}
+            >
+              <FileSpreadsheet className="w-3.5 h-3.5" />
+              Planning Lundi &amp; Archivage Offres
+            </button>
+            <button
+              type="button"
               onClick={() => setTab('dao')}
               className={`btn-tactile px-4 py-2.5 rounded-xl text-xs font-bold transition-all inline-flex items-center gap-1.5 ${
                 tab === 'dao'
@@ -320,7 +333,7 @@ export default function AdminPage() {
               }`}
             >
               <FileSpreadsheet className="w-3.5 h-3.5" />
-              Cahiers d’offres ({daoList.length})
+              DAO reçus ({daoList.length})
             </button>
             <button
               type="button"
@@ -347,6 +360,8 @@ export default function AdminPage() {
             </button>
           </div>
         </div>
+
+        {tab === 'offres' && <OffersSuiteAdmin mode="planning" />}
 
         {/* ONGLET 0 : CAHIERS D'OFFRES (DAO) REÇUS SUR LE SERVEUR */}
         {tab === 'dao' && (

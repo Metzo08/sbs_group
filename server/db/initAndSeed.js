@@ -3,6 +3,8 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { dbQuery, closePool } from './pool.js';
+import { SEED_OFFRES_REGISTRE_2026, SEED_OFFRES_ARCHIVES_2026 } from './seedOffres2026.js';
+import { computeOfferTotals } from '../offersApi.js';
 import {
   SBS_COMPANY,
   SBS_KEY_FIGURES,
@@ -199,6 +201,80 @@ export async function runInitAndSeed() {
        ON CONFLICT (id) DO NOTHING`,
       [d.id, d.target, d.site, d.detail, d.status, d.date]
     );
+  }
+
+  // 6. Seed idempotent du Registre des Appels d'Offres 2026 (uniquement si table vide)
+  const regCountRes = await dbQuery(`SELECT COUNT(*)::int AS cnt FROM sbs_offres_registre WHERE entity_slug = 'sbs-group'`);
+  if ((regCountRes.rows[0]?.cnt || 0) === 0) {
+    for (const o of SEED_OFFRES_REGISTRE_2026) {
+      await dbQuery(
+        `INSERT INTO sbs_offres_registre
+          (id, entity_slug, year, month_index, row_number, intitule, client_pays, date_depot,
+           delai_modification, montant_htva, observations, offre_envoyee, offre_retenue,
+           contact_client, relance, monday_priority, archived)
+         VALUES ($1, 'sbs-group', $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, FALSE)
+         ON CONFLICT (id) DO NOTHING`,
+        [
+          o.id,
+          o.year,
+          o.month_index,
+          o.row_number,
+          o.intitule,
+          o.client_pays || '',
+          o.date_depot || '',
+          o.delai_modification || '',
+          Number(o.montant_htva) || 0,
+          o.observations || '',
+          o.offre_envoyee || 'EN COURS',
+          o.offre_retenue || '',
+          o.contact_client || '',
+          o.relance || '',
+          Boolean(o.monday_priority),
+        ]
+      );
+    }
+  }
+
+  // 7. Seed idempotent des Archives d'offres (DAO / DEVIS / OTF) uniquement si table vide
+  const arcCountRes = await dbQuery(`SELECT COUNT(*)::int AS cnt FROM sbs_offres_archives WHERE entity_slug = 'sbs-group'`);
+  if ((arcCountRes.rows[0]?.cnt || 0) === 0) {
+    for (const a of SEED_OFFRES_ARCHIVES_2026) {
+      const totals = computeOfferTotals(a.items, a.apply_tva, a.tva_rate);
+      await dbQuery(
+        `INSERT INTO sbs_offres_archives
+          (id, entity_slug, registre_id, doc_type, doc_year, seq_number, reference_code, doc_date,
+           intitule, client_name, client_contact, location, delai_execution, validite_offre,
+           conditions_paiement, presentation_technique, items, apply_tva, tva_rate,
+           montant_ht, montant_tva, montant_ttc, status, archived_at)
+         VALUES ($1, 'sbs-group', $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16::jsonb, $17, $18, $19, $20, $21, $22, $23)
+         ON CONFLICT (id) DO NOTHING`,
+        [
+          a.id,
+          a.registre_id || null,
+          a.doc_type,
+          a.doc_year,
+          a.seq_number,
+          a.reference_code,
+          a.doc_date,
+          a.intitule,
+          a.client_name,
+          a.client_contact || '',
+          a.location || 'Dakar, Sénégal',
+          a.delai_execution || '30 jours calendaires',
+          a.validite_offre || '30 jours',
+          a.conditions_paiement || '',
+          a.presentation_technique || '',
+          JSON.stringify(a.items || []),
+          Boolean(a.apply_tva),
+          totals.tvaRate,
+          totals.montantHt,
+          totals.montantTva,
+          totals.montantTtc,
+          a.status || 'Brouillon',
+          a.status === 'Archivée' ? new Date().toISOString() : null,
+        ]
+      );
+    }
   }
 
   console.log(

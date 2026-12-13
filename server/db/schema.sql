@@ -146,6 +146,61 @@ CREATE TABLE IF NOT EXISTS sbs_contact_messages (
 );
 CREATE INDEX IF NOT EXISTS idx_sbs_contacts_entity_created ON sbs_contact_messages (entity_slug, created_at DESC);
 
+-- 9. Registre & Planning des Appels d'Offres (Revue hebdomadaire du lundi)
+CREATE TABLE IF NOT EXISTS sbs_offres_registre (
+  id VARCHAR(64) PRIMARY KEY,
+  entity_slug VARCHAR(64) NOT NULL DEFAULT 'sbs-group',
+  year INTEGER NOT NULL DEFAULT 2026,
+  month_index INTEGER NOT NULL CHECK (month_index >= 1 AND month_index <= 12),
+  row_number INTEGER NOT NULL DEFAULT 1,
+  intitule TEXT NOT NULL,
+  client_pays VARCHAR(240) NOT NULL DEFAULT '',
+  date_depot VARCHAR(80) DEFAULT '',
+  delai_modification VARCHAR(120) DEFAULT '',
+  montant_htva NUMERIC(16, 2) DEFAULT 0,
+  observations TEXT DEFAULT '',
+  offre_envoyee VARCHAR(40) NOT NULL DEFAULT 'EN COURS',
+  offre_retenue VARCHAR(120) NOT NULL DEFAULT '',
+  contact_client VARCHAR(200) DEFAULT '',
+  relance VARCHAR(200) DEFAULT '',
+  monday_priority BOOLEAN NOT NULL DEFAULT FALSE,
+  archived BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_sbs_offres_reg_ym ON sbs_offres_registre (entity_slug, year, month_index, row_number);
+
+-- 10. Archivage & Générateur d'Offres (DAO / DEVIS / OFFRE TECHNIQUE ET FINANCIERE)
+CREATE TABLE IF NOT EXISTS sbs_offres_archives (
+  id VARCHAR(64) PRIMARY KEY,
+  entity_slug VARCHAR(64) NOT NULL DEFAULT 'sbs-group',
+  registre_id VARCHAR(64) REFERENCES sbs_offres_registre(id) ON DELETE SET NULL,
+  doc_type VARCHAR(60) NOT NULL,
+  doc_year INTEGER NOT NULL DEFAULT 2026,
+  seq_number INTEGER NOT NULL DEFAULT 1,
+  reference_code VARCHAR(120) NOT NULL UNIQUE,
+  doc_date DATE NOT NULL DEFAULT CURRENT_DATE,
+  intitule TEXT NOT NULL,
+  client_name VARCHAR(220) NOT NULL DEFAULT '',
+  client_contact VARCHAR(200) DEFAULT '',
+  location VARCHAR(180) DEFAULT 'Dakar, Sénégal',
+  delai_execution VARCHAR(120) DEFAULT '30 jours calendaires',
+  validite_offre VARCHAR(120) DEFAULT '30 jours',
+  conditions_paiement TEXT DEFAULT '40% à la commande, 40% à l’avancement, 20% à la réception',
+  presentation_technique TEXT DEFAULT '',
+  items JSONB NOT NULL DEFAULT '[]'::jsonb,
+  apply_tva BOOLEAN NOT NULL DEFAULT TRUE,
+  tva_rate NUMERIC(5, 2) NOT NULL DEFAULT 18,
+  montant_ht NUMERIC(16, 2) NOT NULL DEFAULT 0,
+  montant_tva NUMERIC(16, 2) NOT NULL DEFAULT 0,
+  montant_ttc NUMERIC(16, 2) NOT NULL DEFAULT 0,
+  status VARCHAR(40) NOT NULL DEFAULT 'Brouillon',
+  archived_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_sbs_offres_arch_type_year ON sbs_offres_archives (entity_slug, doc_type, doc_year DESC, seq_number DESC);
+
 INSERT INTO sbs_schema_migrations (version)
-VALUES ('20261208_001_initial_multi_entity_10tb_ready')
+VALUES ('20261208_001_initial_multi_entity_10tb_ready'), ('20261213_002_offres_registre_archives')
 ON CONFLICT (version) DO NOTHING;

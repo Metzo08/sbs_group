@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "clsx": "^2.1.1",
+    "docx": "^9.16.2",
     "dotenv": "^18.0.10",
     "lucide-react": "^1.16.0",
     "pg": "^8.23.1",
