@@ -143,16 +143,19 @@ export function sbsApiMiddleware(req, res, next) {
     return;
   }
 
-  // Protection des routes d'écriture admin (offres, archives, chantiers, flux, gestion DAO)
-  const isProtectedAdminWrite =
-    (pathname.startsWith('/api/offres-registre') ||
-      pathname.startsWith('/api/offres-archives') ||
-      pathname.startsWith('/api/sites') ||
-      pathname.startsWith('/api/dispatches')) ||
+  // Protection stricte des routes admin & donnees confidentielles (offres, archives, chantiers, flux, contacts GET, DAO GET/files/PATCH/DELETE)
+  const isProtectedAdminRoute =
+    pathname.startsWith('/api/offres-registre') ||
+    pathname.startsWith('/api/offres-archives') ||
+    pathname.startsWith('/api/sites') ||
+    pathname.startsWith('/api/dispatches') ||
+    (pathname === '/api/contacts' && method === 'GET') ||
+    (pathname === '/api/cahiers-offres' && method === 'GET') ||
+    pathname.startsWith('/api/cahiers-offres/files/') ||
     (pathname.startsWith('/api/cahiers-offres/') && (method === 'PATCH' || method === 'DELETE'));
 
-  if (isProtectedAdminWrite && !getAuthenticatedAdmin(req)) {
-    return sendJson(res, 401, { ok: false, error: 'Authentification administrateur avec 2FA requise.' });
+  if (isProtectedAdminRoute && !getAuthenticatedAdmin(req)) {
+    return sendJson(res, 401, { ok: false, error: 'Authentification administrateur SB-S GROUP requise.' });
   }
 
   // 1. Santé plateforme & PostgreSQL 17
