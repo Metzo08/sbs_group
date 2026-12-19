@@ -135,7 +135,7 @@ export function sbsApiMiddleware(req, res, next) {
   const pathname = urlObj.pathname.replace(/\/+$/, '');
   const method = (req.method || 'GET').toUpperCase();
 
-  // 0. Authentification Admin + 2FA TOTP (RFC 6238)
+  // 0. Authentification Admin sécurisée (scrypt + cookie HttpOnly HMAC)
   if (pathname.startsWith('/api/admin/auth/')) {
     handleAdminAuthApi(req, res, pathname, method, sendJson, readJsonBody).catch((err) => {
       if (!res.writableEnded) sendJson(res, 500, { ok: false, error: err.message });
