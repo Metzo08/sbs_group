@@ -26,7 +26,7 @@ export const SBS_COMPANY = {
   facebook: 'https://www.facebook.com/profile.php?id=100065007634538',
   parentPortalUrl: 'https://www.magatteniang-expert.sn',
   parentEntityUrl: 'https://www.magatteniang-expert.sn/entites/sbs-group',
-  sermaUrl: 'http://localhost:3005',
+  sermaUrl: 'https://sermabtp.vercel.app',
 };
 
 export const SBS_KEY_FIGURES = [
@@ -230,7 +230,7 @@ export const SBS_ECOSYSTEM_ENTITIES = [
     leader: 'Mr. Magatte NIANG (DG)',
     phone: '+221 77 575 21 36',
     color: '#C8102E',
-    url: 'http://localhost:3005',
+    url: 'https://sermabtp.vercel.app',
     portalUrl: 'https://www.magatteniang-expert.sn/entites/serma-btp',
     isCurrent: false,
   },

@@ -491,3 +491,119 @@ export function exportMondayRegisterCsv(rows = [], label = 'Registre_Offres_SBS_
   document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
+
+/**
+ * Exporte une offre technique et financière complète au format Excel (.xls compatible MS Excel / LibreOffice)
+ */
+export function exportOfferToExcel(offer) {
+  const items = Array.isArray(offer.items) && offer.items.length > 0
+    ? offer.items
+    : [{ code: '1.1', designation: offer.intitule || 'Prestation BTP', unite: 'FF', quantite: 1, prixUnitaire: 0 }];
+  const applyTva = offer.apply_tva !== undefined ? Boolean(offer.apply_tva) : true;
+  const totals = computeClientTotals(items, applyTva, offer.tva_rate ?? 18);
+  const esc = (s) =>
+    String(s ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+
+  const rowsHtml = items
+    .map((r, idx) => {
+      const q = Number(r.quantite) || 0;
+      const pu = Number(r.prixUnitaire) || 0;
+      const tot = Math.round(q * pu);
+      return `<tr>
+        <td style="border:1px solid #cbd5e1;padding:6px;">${esc(r.code || idx + 1)}</td>
+        <td style="border:1px solid #cbd5e1;padding:6px;">${esc(r.designation || '')}</td>
+        <td style="border:1px solid #cbd5e1;padding:6px;text-align:center;">${esc(r.unite || 'FF')}</td>
+        <td style="border:1px solid #cbd5e1;padding:6px;text-align:right;">${q}</td>
+        <td style="border:1px solid #cbd5e1;padding:6px;text-align:right;">${pu}</td>
+        <td style="border:1px solid #cbd5e1;padding:6px;text-align:right;font-weight:bold;">${tot}</td>
+      </tr>`;
+    })
+    .join('');
+
+  const html = `<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" lang="fr">
+<head><meta charset="utf-8" /></head>
+<body style="font-family:Calibri,Arial,sans-serif;">
+  <table style="border-collapse:collapse;width:100%;">
+    <tr><td colspan="6" style="font-size:16pt;font-weight:bold;background:#0A192F;color:#ffffff;padding:10px;">STEIN BAUER SÉNÉGAL GROUP (SB-S GROUP) — ${esc(offer.doc_type || 'OFFRE TECHNIQUE ET FINANCIERE')}</td></tr>
+    <tr><td colspan="3" style="padding:6px;"><strong>Référence :</strong> ${esc(offer.reference_code)}</td><td colspan="3" style="padding:6px;"><strong>Date :</strong> ${esc(String(offer.doc_date || '').slice(0, 10))}</td></tr>
+    <tr><td colspan="3" style="padding:6px;"><strong>Client :</strong> ${esc(offer.client_name || '—')}</td><td colspan="3" style="padding:6px;"><strong>Site :</strong> ${esc(offer.location || 'Dakar, Sénégal')}</td></tr>
+    <tr><td colspan="6" style="padding:6px;"><strong>Objet :</strong> ${esc(offer.intitule || '')}</td></tr>
+    <tr><td colspan="6" style="padding:4px;"></td></tr>
+    <tr style="background:#0F172A;color:#ffffff;font-weight:bold;">
+      <th style="border:1px solid #0F172A;padding:7px;">N°</th>
+      <th style="border:1px solid #0F172A;padding:7px;text-align:left;">Désignation des prestations</th>
+      <th style="border:1px solid #0F172A;padding:7px;">Unité</th>
+      <th style="border:1px solid #0F172A;padding:7px;text-align:right;">Quantité</th>
+      <th style="border:1px solid #0F172A;padding:7px;text-align:right;">P.U. HTVA (FCFA)</th>
+      <th style="border:1px solid #0F172A;padding:7px;text-align:right;">Total HTVA (FCFA)</th>
+    </tr>
+    ${rowsHtml}
+    <tr>
+      <td colspan="5" style="border:1px solid #cbd5e1;padding:7px;text-align:right;font-weight:bold;">Total HTVA</td>
+      <td style="border:1px solid #cbd5e1;padding:7px;text-align:right;font-weight:bold;">${totals.montantHt}</td>
+    </tr>
+    ${applyTva ? `<tr>
+      <td colspan="5" style="border:1px solid #cbd5e1;padding:7px;text-align:right;">TVA (${totals.tvaRate}%)</td>
+      <td style="border:1px solid #cbd5e1;padding:7px;text-align:right;">${totals.montantTva}</td>
+    </tr>` : ''}
+    <tr style="background:#FEF2F2;">
+      <td colspan="5" style="border:1px solid #cbd5e1;padding:8px;text-align:right;font-weight:bold;color:#C8102E;">${applyTva ? 'TOTAL TTC (FCFA)' : 'TOTAL HTVA (FCFA)'}</td>
+      <td style="border:1px solid #cbd5e1;padding:8px;text-align:right;font-weight:bold;color:#C8102E;">${applyTva ? totals.montantTtc : totals.montantHt}</td>
+    </tr>
+  </table>
+</body>
+</html>`;
+
+  const blob = new Blob(['\uFEFF' + html], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${safeFilename(offer.reference_code || 'OFFRE_SBS_GROUP')}.xls`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+/**
+ * Évaluateur sécurisé de formules dans les cellules du suivi journalier
+ * Supporte : =10*500, =12000+3500-500, =SOMME(10;20;30), =SUM(10,20), =MOYENNE(10;20)
+ */
+export function evaluateCellFormula(rawInput) {
+  const s = String(rawInput ?? '').trim();
+  if (!s) return { value: 0, display: '0', isFormula: false };
+  if (!s.startsWith('=')) {
+    const cleaned = s.replace(/\s+/g, '').replace(',', '.');
+    const num = Number(cleaned);
+    if (!Number.isNaN(num)) return { value: num, display: num.toLocaleString('fr-FR'), isFormula: false };
+    return { value: 0, display: s, isFormula: false };
+  }
+
+  try {
+    let expr = s.slice(1).trim().replace(/,/g, '.');
+    expr = expr.replace(/(?:SOMME|SUM)\(([^)]+)\)/gi, (_, args) => {
+      const nums = args.split(/[;+]/).map((n) => Number(n.trim()) || 0);
+      return String(nums.reduce((a, b) => a + b, 0));
+    });
+    expr = expr.replace(/(?:MOYENNE|AVG|AVERAGE)\(([^)]+)\)/gi, (_, args) => {
+      const nums = args.split(/[;]/).map((n) => Number(n.trim())).filter((n) => !Number.isNaN(n));
+      return nums.length ? String(nums.reduce((a, b) => a + b, 0) / nums.length) : '0';
+    });
+    // Strict whitelist: only digits, operators, parentheses, decimal point, spaces
+    if (!/^[0-9+\-*/().\s]+$/.test(expr)) {
+      return { value: 0, display: 'Err', isFormula: true, error: true };
+    }
+    const val = Function(`"use strict"; return (${expr});`)();
+    if (typeof val !== 'number' || !Number.isFinite(val)) {
+      return { value: 0, display: 'Err', isFormula: true, error: true };
+    }
+    const rounded = Math.round(val * 100) / 100;
+    return { value: rounded, display: rounded.toLocaleString('fr-FR'), isFormula: true };
+  } catch {
+    return { value: 0, display: 'Err', isFormula: true, error: true };
+  }
+}

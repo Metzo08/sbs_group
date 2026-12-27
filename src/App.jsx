@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { RouterProvider, useRouter } from './context/RouterContext';
 import { SbsDataProvider } from './context/SbsDataContext';
 import { ScrollProgressBar } from './components/MotionEffects';
@@ -6,13 +6,25 @@ import RouteSeo from './components/RouteSeo';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import HomePage from './pages/HomePage';
-import AboutPage from './pages/AboutPage';
-import MetiersPage from './pages/MetiersPage';
-import RealisationsPage from './pages/RealisationsPage';
-import EcosystemePage from './pages/EcosystemePage';
-import DevisPage from './pages/DevisPage';
-import ContactPage from './pages/ContactPage';
-import AdminPage from './pages/AdminPage';
+
+const AboutPage = lazy(() => import('./pages/AboutPage'));
+const MetiersPage = lazy(() => import('./pages/MetiersPage'));
+const RealisationsPage = lazy(() => import('./pages/RealisationsPage'));
+const EcosystemePage = lazy(() => import('./pages/EcosystemePage'));
+const DevisPage = lazy(() => import('./pages/DevisPage'));
+const ContactPage = lazy(() => import('./pages/ContactPage'));
+const AdminPage = lazy(() => import('./pages/AdminPage'));
+
+function PageLoader() {
+  return (
+    <div className="min-h-[60vh] flex items-center justify-center bg-white">
+      <div className="flex flex-col items-center gap-3">
+        <div className="w-9 h-9 rounded-full border-3 border-slate-200 border-t-[#1B4F8A] animate-spin" />
+        <span className="text-xs font-semibold text-slate-500">Chargement SB-S GROUP…</span>
+      </div>
+    </div>
+  );
+}
 
 function AppShell() {
   const { path } = useRouter();
@@ -44,7 +56,9 @@ function AppShell() {
       <ScrollProgressBar />
       <Navbar />
       <main key={path} className="flex-1 animate-page-enter">
-        {renderPage()}
+        <Suspense fallback={<PageLoader />}>
+          {renderPage()}
+        </Suspense>
       </main>
       <Footer />
     </div>

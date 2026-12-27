@@ -16,6 +16,9 @@ import {
   Archive,
   RefreshCw,
   X,
+  FolderUp,
+  Upload,
+  FileSpreadsheet,
 } from 'lucide-react';
 import {
   formatFcfa,
@@ -23,6 +26,7 @@ import {
   numberToFrenchWords,
   exportOfferToDocx,
   exportOfferToPdfPrint,
+  exportOfferToExcel,
   exportMondayRegisterCsv,
 } from '../utils/offerDocuments';
 
@@ -120,6 +124,171 @@ export default function OffersSuiteAdmin({ mode = 'planning' }) {
   const [editorForm, setEditorForm] = useState(() => createEmptyEditorForm());
   const [savingDoc, setSavingDoc] = useState(false);
   const [feedback, setFeedback] = useState('');
+
+  // ── Chargement par dossier DAO / Devis & Remplacement Offre (PDF / Word / Excel) ──
+  const [daoFolders, setDaoFolders] = useState(() => {
+    try {
+      const raw = localStorage.getItem('sbs_group_dao_folders_v1');
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  });
+  const [folderCategory, setFolderCategory] = useState('DAO');
+  const [folderClient, setFolderClient] = useState('');
+  const [uploadingFolder, setUploadingFolder] = useState(false);
+
+  const [offerFilesMap, setOfferFilesMap] = useState(() => {
+    try {
+      const raw = localStorage.getItem('sbs_group_offer_files_v1');
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  });
+
+  const persistDaoFolders = (next) => {
+    setDaoFolders(next);
+    try {
+      localStorage.setItem('sbs_group_dao_folders_v1', JSON.stringify(next));
+    } catch {
+      // ignore quota
+    }
+  };
+
+  const persistOfferFilesMap = (next) => {
+    setOfferFilesMap(next);
+    try {
+      localStorage.setItem('sbs_group_offer_files_v1', JSON.stringify(next));
+    } catch {
+      // ignore quota
+    }
+  };
+
+  const detectFileFormat = (name = '') => {
+    const low = name.toLowerCase();
+    if (low.endsWith('.pdf')) return 'PDF';
+    if (low.endsWith('.doc') || low.endsWith('.docx')) return 'Word';
+    if (low.endsWith('.xls') || low.endsWith('.xlsx') || low.endsWith('.csv')) return 'Excel';
+    return 'Autre';
+  };
+
+  const readFileAsDataUrlSafe = (file, maxBytes = 1_500_000) =>
+    new Promise((resolve) => {
+      if (!file || file.size > maxBytes) {
+        resolve(null);
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : null);
+      reader.onerror = () => resolve(null);
+      reader.readAsDataURL(file);
+    });
+
+  const handleDaoFolderUpload = async (e) => {
+    const fileList = Array.from(e.target.files || []);
+    if (fileList.length === 0) return;
+    setUploadingFolder(true);
+    try {
+      const firstRel = fileList[0].webkitRelativePath || '';
+      const inferredName = firstRel.includes('/')
+        ? firstRel.split('/')[0]
+        : `Dossier_${folderCategory}_${new Date().toISOString().slice(0, 10)}`;
+
+      const files = [];
+      for (const f of fileList) {
+        const dataUrl = await readFileAsDataUrlSafe(f, 800_000);
+        files.push({
+          id: `f-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          name: f.name,
+          relativePath: f.webkitRelativePath || f.name,
+          size: f.size,
+          format: detectFileFormat(f.name),
+          dataUrl,
+          addedAt: new Date().toISOString(),
+        });
+      }
+
+      const newFolder = {
+        id: `dao-dir-${Date.now()}`,
+        folderName: inferredName,
+        category: folderCategory,
+        client: folderClient.trim() || 'Client SB-S GROUP',
+        files,
+        createdAt: new Date().toISOString(),
+      };
+      persistDaoFolders([newFolder, ...daoFolders]);
+      setFolderClient('');
+      flash(`Dossier « ${inferredName} » archivé (${files.length} fichier(s)).`);
+    } finally {
+      setUploadingFolder(false);
+      e.target.value = '';
+    }
+  };
+
+  const deleteDaoFolder = (id) => {
+    persistDaoFolders(daoFolders.filter((d) => d.id !== id));
+    flash('Dossier DAO supprimé des archives.');
+  };
+
+  const handleReplaceOfferFile = async (e, expectedFormat) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const refKey = editorForm.reference_code || `OFFRE-${Date.now()}`;
+    const detected = detectFileFormat(file.name);
+    const dataUrl = await readFileAsDataUrlSafe(file, 2_500_000);
+
+    // Si CSV, proposer d'importer automatiquement les lignes dans le DQE
+    if (file.name.toLowerCase().endsWith('.csv')) {
+      try {
+        const text = await file.text();
+        const lines = text.split(/\r?\n/).filter((l) => l.trim());
+        const parsedItems = [];
+        for (let i = 1; i < lines.length; i += 1) {
+          const cols = lines[i].split(/[;,]/).map((c) => c.replace(/^"|"$/g, '').trim());
+          if (cols.length >= 2 && cols[1]) {
+            parsedItems.push({
+              code: cols[0] || `1.${i}`,
+              designation: cols[1],
+              unite: cols[2] || 'FF',
+              quantite: Number(String(cols[3] || '1').replace(',', '.')) || 1,
+              prixUnitaire: Number(String(cols[4] || '0').replace(/\s/g, '').replace(',', '.')) || 0,
+            });
+          }
+        }
+        if (parsedItems.length > 0) {
+          setEditorForm((prev) => ({ ...prev, items: parsedItems }));
+        }
+      } catch {
+        // ignore CSV parse error
+      }
+    }
+
+    const entry = {
+      name: file.name,
+      format: expectedFormat || detected,
+      size: file.size,
+      dataUrl,
+      replacedAt: new Date().toISOString(),
+    };
+    persistOfferFilesMap({ ...offerFilesMap, [refKey]: entry });
+    flash(`Offre remplacée par le fichier ${entry.format} : ${file.name}`);
+    e.target.value = '';
+  };
+
+  const removeReplacedOfferFile = (refKey) => {
+    const next = { ...offerFilesMap };
+    delete next[refKey];
+    persistOfferFilesMap(next);
+    flash('Fichier joint retiré de cette offre.');
+  };
+
+  const formatBytes = (b = 0) => {
+    if (b < 1024) return `${b} o`;
+    if (b < 1024 * 1024) return `${(b / 1024).toFixed(1)} Ko`;
+    return `${(b / (1024 * 1024)).toFixed(2)} Mo`;
+  };
 
   const flash = (msg) => {
     setFeedback(msg);
@@ -819,6 +988,113 @@ export default function OffersSuiteAdmin({ mode = 'planning' }) {
             </div>
           </div>
 
+          {/* Chargement par dossier complet (DAO / Devis / Offre) */}
+          <div className="bg-slate-900 text-white rounded-xl p-5 space-y-4 border border-slate-800">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className="text-sm font-extrabold flex items-center gap-2">
+                  <FolderUp className="w-4 h-4 text-amber-400" />
+                  Archivage DAO / Devis par dossier complet
+                </h3>
+                <p className="text-xs text-slate-300 mt-0.5">
+                  Importez tout un dossier (PDF, Word, Excel, plans, BPU) en conservant automatiquement sa structure et ses sous-fichiers.
+                </p>
+              </div>
+              <span className="px-2.5 py-1 rounded-full bg-white/10 text-amber-300 text-[11px] font-bold">
+                {daoFolders.length} dossier(s) archivé(s)
+              </span>
+            </div>
+
+            <div className="grid sm:grid-cols-3 gap-3">
+              <select
+                value={folderCategory}
+                onChange={(e) => setFolderCategory(e.target.value)}
+                className="px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-xs font-semibold text-white"
+              >
+                <option value="DAO">DAO (Appel d’offres)</option>
+                <option value="Devis">Devis client</option>
+                <option value="Offre technique">Offre technique</option>
+                <option value="Offre financière">Offre financière</option>
+              </select>
+              <input
+                type="text"
+                value={folderClient}
+                onChange={(e) => setFolderClient(e.target.value)}
+                placeholder="Client / Maître d’ouvrage (ex : AGEROUTE, SOCOCIM...)"
+                className="px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-xs text-white placeholder:text-slate-400"
+              />
+              <label className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-[#c8102e] hover:bg-red-700 text-white text-xs font-bold cursor-pointer transition">
+                <FolderUp className="w-4 h-4" />
+                {uploadingFolder ? 'Chargement du dossier...' : 'Charger un dossier complet'}
+                <input
+                  type="file"
+                  className="hidden"
+                  multiple
+                  webkitdirectory=""
+                  directory=""
+                  onChange={handleDaoFolderUpload}
+                />
+              </label>
+            </div>
+
+            {daoFolders.length > 0 && (
+              <div className="grid md:grid-cols-2 gap-3 pt-2">
+                {daoFolders.map((dir) => (
+                  <div key={dir.id} className="rounded-lg bg-slate-800/80 border border-slate-700 p-3.5 space-y-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">
+                            {dir.category}
+                          </span>
+                          <span className="text-xs font-extrabold text-white">{dir.folderName}</span>
+                        </div>
+                        <div className="text-[11px] text-slate-400 mt-0.5">
+                          Client : {dir.client} · {dir.files.length} fichier(s) · {String(dir.createdAt || '').slice(0, 10)}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => deleteDaoFolder(dir.id)}
+                        className="p-1.5 rounded text-rose-400 hover:bg-rose-500/20"
+                        title="Supprimer ce dossier"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                    <div className="max-h-36 overflow-y-auto divide-y divide-slate-700/60 text-[11px]">
+                      {dir.files.map((f) => (
+                        <div key={f.id} className="py-1.5 flex items-center justify-between gap-2">
+                          <span className="truncate text-slate-200" title={f.relativePath}>
+                            <span className={`inline-block mr-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                              f.format === 'PDF' ? 'bg-rose-500/20 text-rose-300' :
+                              f.format === 'Word' ? 'bg-blue-500/20 text-blue-300' :
+                              f.format === 'Excel' ? 'bg-emerald-500/20 text-emerald-300' :
+                              'bg-slate-700 text-slate-300'
+                            }`}>{f.format}</span>
+                            {f.relativePath}
+                          </span>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <span className="text-slate-400 font-mono">{formatBytes(f.size)}</span>
+                            {f.dataUrl && (
+                              <a
+                                href={f.dataUrl}
+                                download={f.name}
+                                className="text-sky-300 hover:underline font-semibold"
+                              >
+                                Ouvrir
+                              </a>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
           <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
             {filteredArchives.length === 0 ? (
               <div className="md:col-span-2 xl:col-span-3 bg-white border border-slate-200 rounded-xl p-10 text-center text-slate-500 text-sm">
@@ -872,12 +1148,36 @@ export default function OffersSuiteAdmin({ mode = 'planning' }) {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
+                    {offerFilesMap[arc.reference_code] && (
+                      <div className="w-full mb-1 px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-900 flex items-center justify-between gap-2">
+                        <span className="truncate">
+                          <strong>Fichier {offerFilesMap[arc.reference_code].format} :</strong>{' '}
+                          {offerFilesMap[arc.reference_code].name}
+                        </span>
+                        {offerFilesMap[arc.reference_code].dataUrl && (
+                          <a
+                            href={offerFilesMap[arc.reference_code].dataUrl}
+                            download={offerFilesMap[arc.reference_code].name}
+                            className="font-bold text-emerald-700 hover:underline shrink-0"
+                          >
+                            Télécharger
+                          </a>
+                        )}
+                      </div>
+                    )}
                     <button
                       type="button"
                       onClick={() => exportOfferToDocx(arc)}
                       className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold hover:bg-blue-700"
                     >
                       <FileDown className="w-3.5 h-3.5" /> Word (.docx)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => exportOfferToExcel(arc)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800"
+                    >
+                      <FileSpreadsheet className="w-3.5 h-3.5" /> Excel (.xls)
                     </button>
                     <button
                       type="button"
@@ -958,12 +1258,79 @@ export default function OffersSuiteAdmin({ mode = 'planning' }) {
               </button>
               <button
                 type="button"
+                onClick={() => exportOfferToExcel(editorForm)}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800"
+              >
+                <FileSpreadsheet className="w-4 h-4" /> Excel (.xls)
+              </button>
+              <button
+                type="button"
                 onClick={() => exportOfferToPdfPrint(editorForm)}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#c8102e] text-white text-xs font-bold hover:bg-red-700"
               >
                 <Printer className="w-4 h-4" /> Convertir en PDF
               </button>
             </div>
+          </div>
+
+          {/* Changer / Remplacer l'offre technique et financière par PDF, Word ou Excel */}
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-xs font-extrabold uppercase tracking-wide text-slate-900 flex items-center gap-1.5">
+                  <Upload className="w-4 h-4 text-[#c8102e]" />
+                  Changer / Importer cette offre par fichier (PDF, Word ou Excel)
+                </h3>
+                <p className="text-[11px] text-slate-500 mt-0.5">
+                  Remplacez ou joignez directement une offre prête au format PDF, Word (.doc/.docx) ou Excel (.xls/.xlsx/.csv). Un fichier CSV remplit automatiquement le bordereau DQE.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#c8102e] hover:bg-red-700 text-white text-xs font-bold cursor-pointer transition">
+                  <Upload className="w-3.5 h-3.5" /> Par PDF
+                  <input type="file" accept=".pdf" className="hidden" onChange={(e) => handleReplaceOfferFile(e, 'PDF')} />
+                </label>
+                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer transition">
+                  <Upload className="w-3.5 h-3.5" /> Par Word
+                  <input type="file" accept=".doc,.docx" className="hidden" onChange={(e) => handleReplaceOfferFile(e, 'Word')} />
+                </label>
+                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer transition">
+                  <Upload className="w-3.5 h-3.5" /> Par Excel
+                  <input type="file" accept=".xls,.xlsx,.csv" className="hidden" onChange={(e) => handleReplaceOfferFile(e, 'Excel')} />
+                </label>
+              </div>
+            </div>
+            {offerFilesMap[editorForm.reference_code] && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white border border-emerald-200 px-3 py-2 text-xs">
+                <div className="flex items-center gap-2">
+                  <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[11px]">
+                    {offerFilesMap[editorForm.reference_code].format}
+                  </span>
+                  <span className="font-semibold text-slate-900">{offerFilesMap[editorForm.reference_code].name}</span>
+                  <span className="text-slate-400 font-mono text-[11px]">
+                    ({formatBytes(offerFilesMap[editorForm.reference_code].size)})
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  {offerFilesMap[editorForm.reference_code].dataUrl && (
+                    <a
+                      href={offerFilesMap[editorForm.reference_code].dataUrl}
+                      download={offerFilesMap[editorForm.reference_code].name}
+                      className="text-blue-600 font-bold hover:underline"
+                    >
+                      Télécharger
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => removeReplacedOfferFile(editorForm.reference_code)}
+                    className="text-rose-600 font-bold hover:underline"
+                  >
+                    Retirer
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* En-tête document */}
